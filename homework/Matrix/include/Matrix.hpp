@@ -34,7 +34,7 @@ public:
     double **getData() const;
 
     // 打印矩阵
-    Matrix &print() const;
+    void print() const;
 
     // 矩阵加法
     Matrix add(const Matrix &other) const;
@@ -60,10 +60,10 @@ public:
     bool operator==(const Matrix &other) const;
     bool operator!=(const Matrix &other) const;
     // 重载运算符 ()，实现矩阵的访问
-    int operator()(int row, int col) const;
-    int &operator()(int row, int col);
+    double operator()(int row, int col) const;
+    double &operator()(int row, int col);
     // 重载运算符 <<，实现矩阵的输入，如：Matrix m(2, 2); m << 1, 2, 3, 4;
-    Matrix &operator<<(double value);
+    //Matrix &operator<<(double value);
 
     // 重载流运算符 <<，实现矩阵的输出
     friend std::ostream &operator<<(std::ostream &os, const Matrix &matrix);
