@@ -1,0 +1,23 @@
+[
+  {
+    "label": "cmake: configure",
+    "command": "cmake -S . -B build",
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "save": "all",
+    "reveal": "no_focus"
+  },
+  {
+    "label": "cmake: build",
+    "command": "cmake --build build",
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "save": "all",
+    "reveal": "no_focus"
+  },
+  {
+    "label": "cmake: build + run",
+    "command": "cmake --build build && ./build/colorspace_Reduce",
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "save": "all",
+    "reveal": "no_focus"
+  }
+]

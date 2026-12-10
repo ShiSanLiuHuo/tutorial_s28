@@ -1,2 +1,0 @@
-/home/hamocat/文档/Robomaster/tutorial_s28/homework/opencv/hw4/CMakeFiles/edit_cache.dir
-/home/hamocat/文档/Robomaster/tutorial_s28/homework/opencv/hw4/CMakeFiles/rebuild_cache.dir
