@@ -83,26 +83,6 @@ void drawLightCorners(cv::Mat& image, const Corners& corners)
         cv::circle(image, corner, 2, red, -1);
 }
 
-Edge topToBottom(Edge edge)
-{
-    if (edge[0].y > edge[1].y)
-        std::swap(edge[0], edge[1]);
-    return edge;
-}
-
-bool drawDiagonals(cv::Mat& image, const Edge& left, const Edge& right)
-{
-    cv::line(image, left[0], right[1], orange, 1);
-    cv::line(image, left[1], right[0], orange, 1);
-
-    cv::Point2f center;
-    if (!findLineIntersection(left[0], right[1], left[1], right[0], center))
-        return false;
-
-    cv::circle(image, center, 2, red, -1);
-    return true;
-}
-
 int longEdgeIndex(const Corners& corners)
 {
     const cv::Point2f first = corners[1] - corners[0];
@@ -110,13 +90,11 @@ int longEdgeIndex(const Corners& corners)
     return first.dot(first) > second.dot(second) ? 0 : 1;
 }
 
-// 旋转矩形的长边方向，统一指向画面下方，便于比较两条灯条。
+// 旋转矩形的长边单位方向。
 cv::Point2f lightDirection(const Corners& corners)
 {
     const int index = longEdgeIndex(corners);
-    cv::Point2f axis = corners[index + 1] - corners[index];
-    if (axis.y < 0.0f)
-        axis = -axis;
+    const cv::Point2f axis = corners[index + 1] - corners[index];
     return axis * (1.0f / static_cast<float>(cv::norm(axis)));
 }
 
@@ -127,7 +105,37 @@ Edge outsideEdge(const Corners& corners, const cv::Point2f& outward)
     const auto midpointSum = [&](int i) { return corners[i] + corners[(i + 1) % 4]; };
     if (midpointSum(opposite).dot(outward) > midpointSum(index).dot(outward))
         index = opposite;
-    return topToBottom({corners[index], corners[(index + 1) % 4]});
+    return {corners[index], corners[(index + 1) % 4]};
+}
+
+Edge orderAlongAxis(Edge edge, const cv::Point2f& axis)
+{
+    if ((edge[1] - edge[0]).dot(axis) < 0.0f)
+        std::swap(edge[0], edge[1]);
+    return edge;
+}
+
+bool drawDiagonals(cv::Mat& image, const Corners& leftCorners, const Corners& rightCorners,
+                   const cv::Point2f& betweenLights)
+{
+    // 先让两个长轴同向，再用它们的平均方向统一排列外侧长边的端点。
+    const cv::Point2f leftAxis = lightDirection(leftCorners);
+    cv::Point2f rightAxis = lightDirection(rightCorners);
+    if (leftAxis.dot(rightAxis) < 0.0f)
+        rightAxis = -rightAxis;
+    const cv::Point2f sharedAxis = leftAxis + rightAxis;
+    const Edge left = orderAlongAxis(outsideEdge(leftCorners, -betweenLights), sharedAxis);
+    const Edge right = orderAlongAxis(outsideEdge(rightCorners, betweenLights), sharedAxis);
+
+    cv::line(image, left[0], right[1], orange, 1);
+    cv::line(image, left[1], right[0], orange, 1);
+
+    cv::Point2f center;
+    if (!findLineIntersection(left[0], right[1], left[1], right[0], center))
+        return false;
+
+    cv::circle(image, center, 2, red, -1);
+    return true;
 }
 } // namespace
 
@@ -146,23 +154,13 @@ cv::Mat detectArmor(const cv::Mat& image)
         if (leftLight.center.x > rightLight.center.x)
             std::swap(leftLight, rightLight);
 
-        auto leftCorners = getCorners(leftLight);
-        auto rightCorners = getCorners(rightLight);
+        const Corners leftCorners = getCorners(leftLight);
+        const Corners rightCorners = getCorners(rightLight);
         drawLightCorners(annotatedImage, leftCorners);
         drawLightCorners(annotatedImage, rightCorners);
 
-        // 沿两灯条中心连线的方向，选出各自远离另一灯条的两个角。
-        cv::Point2f betweenLights = rightLight.center - leftLight.center;
-        auto projectOntoCenterLine = [&](const cv::Point2f& point) { return point.dot(betweenLights); };
-        std::sort(leftCorners.begin(), leftCorners.end(), [&](const cv::Point2f& a, const cv::Point2f& b) {
-            return projectOntoCenterLine(a) < projectOntoCenterLine(b);
-        });
-        std::sort(rightCorners.begin(), rightCorners.end(), [&](const cv::Point2f& a, const cv::Point2f& b) {
-            return projectOntoCenterLine(a) > projectOntoCenterLine(b);
-        });
-        const Edge left = topToBottom({leftCorners[0], leftCorners[1]});
-        const Edge right = topToBottom({rightCorners[0], rightCorners[1]});
-        if (!drawDiagonals(annotatedImage, left, right))
+        const cv::Point2f betweenLights = rightLight.center - leftLight.center;
+        if (!drawDiagonals(annotatedImage, leftCorners, rightCorners, betweenLights))
             std::cout << "对角线无法求交点。" << std::endl;
     }
     else
@@ -236,6 +234,5 @@ bool annotateVideoFrame(cv::Mat& frame)
     drawLightCorners(frame, rightCorners);
 
     const cv::Point2f betweenLights = bestRight->center - bestLeft->center;
-    return drawDiagonals(frame, outsideEdge(leftCorners, -betweenLights),
-                         outsideEdge(rightCorners, betweenLights));
+    return drawDiagonals(frame, leftCorners, rightCorners, betweenLights);
 }
