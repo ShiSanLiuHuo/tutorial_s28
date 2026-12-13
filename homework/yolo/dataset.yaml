@@ -1,0 +1,6 @@
+train: /home/fca/桌面/yolo/dataset/images/train
+val: /home/fca/桌面/yolo/dataset/images/val
+test: /home/fca/桌面/yolo/dataset/images/test
+
+names: [armor]
+kpt_shape: [5, 3]
