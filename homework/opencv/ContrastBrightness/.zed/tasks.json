@@ -1,0 +1,23 @@
+[
+  {
+    "label": "cmake: configure",
+    "command": "cmake -S . -B build",
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "reveal": "no_focus",
+    "save": "all"
+  },
+  {
+    "label": "cmake: build",
+    "command": "cmake --build build",
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "reveal": "no_focus",
+    "save": "all"
+  },
+  {
+    "label": "cmake: build + run",
+    "command": "cmake --build build && ./build/ContrastBrightness",
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "reveal": "no_focus",
+    "save": "all"
+  }
+]
