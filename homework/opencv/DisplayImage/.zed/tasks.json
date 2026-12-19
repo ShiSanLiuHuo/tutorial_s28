@@ -1,0 +1,21 @@
+[
+  {
+    "label": "cmake: configure",
+    "command": "cmake -S . -B build",
+    "save": "all",
+    "reveal": "always"
+  },
+  {
+    "label": "cmake: build",
+    "command": "cmake --build build",
+    "save": "all",
+    "reveal": "no_focus",
+    "hide": "on_success"
+  },
+  {
+    "label": "cmake: build + run",
+    "command": "cmake --build build && ./build/DisplayImage ../data/1.jpg",
+    "save": "all",
+    "reveal": "always"
+  }
+]
