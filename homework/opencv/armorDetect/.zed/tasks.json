@@ -1,0 +1,30 @@
+[
+  {
+    "label": "cmake: configure whole",
+    "command": "cmake -S . -B build",
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "save": "all",
+    "reveal": "no_focus"
+  },
+  {
+    "label": "cmake: build",
+    "command": "cmake --build build",
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "save": "all",
+    "reveal": "no_focus"
+  },
+  {
+    "label": "cmake: build + run (picture)",
+    "command": "cmake --build build && ./build/armorDetect_picture/armorDetect_picture",
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "save": "all",
+    "reveal": "no_focus"
+  },
+  {
+    "label": "cmake: build + run (video)",
+    "command": "cmake --build build && ./build/armorDetect_video/armorDetect_video",
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "save": "all",
+    "reveal": "no_focus"
+  }
+]

@@ -1,0 +1,15 @@
+// 早期版本的debug命令，现已不使用
+[
+  {
+    "label": "Debug",
+    "adapter": "CodeLLDB",
+    "request": "launch",
+    "program": "$ZED_WORKTREE_ROOT/build/HSV_Range",
+    "args": [],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "build": {
+      "command": "cmake",
+      "args": ["--build", "build"]
+    }
+  }
+]
